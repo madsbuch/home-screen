@@ -15,7 +15,12 @@ import java.util.Locale;
 
 /** Runs against a real Android system without a third-party test runtime. */
 public class LauncherSmokeTest extends Instrumentation {
-    @Override public void onCreate(Bundle arguments) { super.onCreate(arguments); start(); }
+    private boolean appActionsOnly;
+    @Override public void onCreate(Bundle arguments) {
+        super.onCreate(arguments);
+        appActionsOnly = arguments != null && "app-actions".equals(arguments.getString("checks"));
+        start();
+    }
 
     @Override public void onStart() {
         Bundle result = new Bundle();
@@ -23,6 +28,12 @@ public class LauncherSmokeTest extends Instrumentation {
             Intent intent = new Intent(getTargetContext(), MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             Activity activity = startActivitySync(intent);
             waitForIdleSync();
+            AppActionsSmokeChecks.run(this, activity);
+            if (appActionsOnly) {
+                result.putString("stream", "App actions smoke tests passed\n");
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             runOnMainSync(() -> {
                 ViewGroup root = activity.findViewById(android.R.id.content);
                 require(find(root, "Everything else") != null, "Home navigation is missing");

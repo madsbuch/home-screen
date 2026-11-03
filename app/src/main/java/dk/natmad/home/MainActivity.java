@@ -389,6 +389,11 @@ public class MainActivity extends Activity {
         // A compound drawable keeps the name and mark in one accessible tap target.
         view.setCompoundDrawablesRelative(new AppIdenticon(app.packageName, MUTED, dp(24)), null, null, null);
         view.setCompoundDrawablePadding(dp(16));
+        view.setOnLongClickListener(ignored -> {
+            hideKeyboard();
+            AppActions.show(this, app.packageName, app.label);
+            return true;
+        });
         return view;
     }
 
@@ -402,6 +407,10 @@ public class MainActivity extends Activity {
             @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 info.setClassName("android.widget.Button");
+                if (host.isLongClickable()) {
+                    info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(
+                        android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK, "App options"));
+                }
             }
         });
         android.util.TypedValue background = new android.util.TypedValue();

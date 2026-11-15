@@ -9,7 +9,7 @@ public final class HomeApps {
     public static final String[][] PACKAGES = {
         {"com.google.android.dialer", "com.android.dialer"},
         {"dk.rejsekort.digitalrejsekort"},
-        {"md.obsidian"},
+        {"com.madsbuch.learnpolish"},
         {"com.madsbuch.tally"},
         {"com.varg.workout"}
     };

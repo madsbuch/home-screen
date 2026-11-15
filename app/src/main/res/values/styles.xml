@@ -10,4 +10,13 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
+    <style name="AppActionsDialog" parent="android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#CCCCCC</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
 </resources>

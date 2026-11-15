@@ -10,7 +10,7 @@ Edit `HomeApps.PACKAGES` in `app/src/main/java/dk/natmad/home/HomeApps.java`, re
 | --- | --- |
 | Phone | `com.google.android.dialer`, then `com.android.dialer` |
 | [Rejsekort](https://play.google.com/store/apps/details?id=dk.rejsekort.digitalrejsekort) | `dk.rejsekort.digitalrejsekort` |
-| Obsidian | `md.obsidian` |
+| Polski (learn-polish) | `com.madsbuch.learnpolish` |
 | Tally | `com.madsbuch.tally` |
 | Varg | `com.varg.workout` |
 
@@ -73,7 +73,7 @@ The bottom section shows just the goals and **+ Add**, without a header, counter
 
 Goals and completion are saved locally across restarts. Each local calendar day has its own list; unfinished goals do not automatically carry forward. Earlier days remain stored locally but are not shown in today's section. The date refreshes while home is visible and on return. There is no account, sync, notification, or extra permission.
 
-The app list remains separate and stationary while the bottom section switches between music and goals. Obsidian replaces Garmin Connect in the existing home slot; Garmin remains available in Everything else when installed.
+The app list remains separate and stationary while the bottom section switches between music and goals. Polski (learn-polish) occupies the home slot after Rejsekort; Obsidian remains available in Everything else when installed.
 
 ## Opening friction
 
@@ -114,7 +114,7 @@ The script creates an app-specific signing key in the ignored `.signing/` direct
 - **Home:** the code-defined app list. Apps open immediately unless assigned opening friction. The clock follows the phone's 12/24-hour setting.
 - **Everything else:** tap the muted app-grid icon at the bottom of home to open an alphabetical list of all launchable installed apps, including those on home. Chrome and Maps remain available here. Tap an app to open it.
 - **Search apps:** filters that list as you type, matching any part of a name regardless of capitalization. Clear restores the full list; returning home resets the query. Opening the list focuses search and requests the keyboard.
-- **Uninstall apps:** long-press an app on home or in Everything else, then choose **Uninstall** and confirm in Android's system dialog. Cancel keeps the app installed. The lists refresh when you return, preserving an open drawer's search. Built-in apps offer **App info** instead, where Android exposes any supported disable or uninstall-updates options. App info is also available for other apps. Screen readers expose the long-press action as **App options**.
+- **App options:** long-press an app on home or in Everything else to open a rounded monochrome sheet with its name and generated mark. **App info** opens Android's settings for that app; **Uninstall** opens Android's confirmation dialog. Built-in apps offer only App info, where Android exposes any supported disable or uninstall-updates options. Cancel, Back, or tapping outside closes the sheet. The sheet scrolls on small screens and with large text, and its action rows support screen readers and keyboard focus. The lists refresh when you return, preserving an open drawer's search. Screen readers expose the long-press action as **App options**.
 
 Each app has a muted 24dp identicon on an 8×8 grid. SHA-256 of the Android package identifier supplies four bits per row, mirrored horizontally into eight columns. The mark stays the same across restarts, label/language changes, and launcher activity changes. Apps from the same package share a mark. These are visual cues, not guaranteed unique identifiers; the app name remains visible. Drawing uses native Android Canvas with no image assets or downloads.
 

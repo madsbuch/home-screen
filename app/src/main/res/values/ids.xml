@@ -1,0 +1,7 @@
+<resources>
+    <item name="app_actions_sheet" type="id" />
+    <item name="app_actions_title" type="id" />
+    <item name="app_actions_info" type="id" />
+    <item name="app_actions_uninstall" type="id" />
+    <item name="app_actions_cancel" type="id" />
+</resources>

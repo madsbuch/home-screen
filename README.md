@@ -8,17 +8,18 @@ Edit `HomeApps.PACKAGES` in `app/src/main/java/dk/natmad/home/HomeApps.java`, re
 
 | Label | Package ID |
 | --- | --- |
-| Phone | `com.google.android.dialer`, then `com.android.dialer` |
+| [Relay](https://github.com/madsbuch/relay) | `dk.madsbuch.relay`, then `dk.madsbuch.relay.dev` |
 | [Rejsekort](https://play.google.com/store/apps/details?id=dk.rejsekort.digitalrejsekort) | `dk.rejsekort.digitalrejsekort` |
 | Polski (learn-polish) | `com.madsbuch.learnpolish` |
 | Tally | `com.madsbuch.tally` |
 | Varg | `com.varg.workout` |
+| [Commonplace](https://github.com/madsbuch/commonplace) | `com.madsbuch.commonplace`, then `com.madsbuch.commonplace.dev` |
 
 Android resolves each package's launch activity with `getLaunchIntentForPackage` and its display name with `ApplicationInfo.loadLabel`. The first launchable alternative in a row wins. Names follow the app's own localized label; there is no hardcoded name or matching by app name. Renaming an app, changing language, or updating its launch activity does not change which package is selected. Missing/unlaunchable packages are omitted from home. Everything else includes all launchable apps, including those on home; Quiet Home itself is omitted.
 
-If your phone uses a different dialer (for example, a manufacturer-specific one), add its exact package ID to the Phone entry. There is no name-based fallback. The list is rebuilt from the code whenever the launcher resumes. There is no runtime editor or saved favorite override: older versions' organization preferences are ignored.
+The phone dialer is not on home; open it from Everything else. There is no name-based fallback. The list is rebuilt from the code whenever the launcher resumes. There is no runtime editor or saved favorite override: older versions' organization preferences are ignored.
 
-Tally's ID is confirmed in its [Android build configuration](https://github.com/madsbuch/tally-tauri/blob/HEAD/src-tauri/gen/android/app/build.gradle.kts); Varg's identifier comes from its [Tauri configuration](https://github.com/madsbuch/varg/blob/HEAD/src-tauri/tauri.conf.json).
+Tally's ID is confirmed in its [Android build configuration](https://github.com/madsbuch/tally-tauri/blob/HEAD/src-tauri/gen/android/app/build.gradle.kts); Varg's, Relay's, and Commonplace's identifiers come from their Tauri configurations ([Varg](https://github.com/madsbuch/varg/blob/HEAD/src-tauri/tauri.conf.json), [Relay](https://github.com/madsbuch/relay/blob/HEAD/src-tauri/tauri.conf.json), [Commonplace](https://github.com/madsbuch/commonplace/blob/HEAD/src-tauri/tauri.conf.json)). Their `.dev` builds are used only when the release build is not installed.
 
 ## Try it on your phone
 
@@ -56,24 +57,6 @@ The indicator uses Android's [next alarm clock](https://developer.android.com/re
 Opening first uses Android's [Show alarms action](https://developer.android.com/reference/android/provider/AlarmClock#ACTION_SHOW_ALARMS), then discovers apps that support showing or setting alarms and opens their normal app entry point. This launch order stays the same whether an alarm is scheduled or not. The next alarm's own shortcut is used only if no Clock app can be opened normally, because a vendor shortcut can accept the request without opening a screen. Discovery does not create an alarm or require an additional permission. If no usable entry point exists, Quiet Home displays a message.
 
 For OnePlus phones, the launcher also checks the official [OnePlus Clock package](https://play.google.com/store/apps/details?id=com.oneplus.deskclock) (`com.oneplus.deskclock`) before trying the alarm's own shortcut, even if it advertises neither standard alarm action. Android resolves its current launch activity; missing or disabled apps are skipped.
-
-## Music controls
-
-Open **app-grid icon → Music controls setup**, then grant notification access to **Quiet Home music controls** in Android Settings. This is Android's permission for discovering other apps' [active media sessions](https://developer.android.com/reference/android/media/session/MediaSessionManager). Quiet Home does not read or store notification contents.
-
-While a player publishes a playing or paused media session, the bottom section above Everything else can be swiped horizontally between **Music** and **Små Mål**. The boxes scroll horizontally with your finger and settle onto a fixed position when you release; a quick flick advances to the next box. There are no tabs. Screen readers can use the scroll-forward/backward actions, and keyboard users can use left/right arrows. Music shows the track, artist, and round Previous / Play or Pause / Next / Stop icon controls. Without a playing or paused session, the bottom section shows only **Små Mål**, with no empty music page. Play/pause is highlighted in white; the other controls have a fine outline. Each icon has an accessibility label and a long-press tooltip. Paused playback remains available to resume; stopped or ended sessions disappear. Unsupported controls are disabled. If several players have sessions, playing media takes priority over paused media. Track details update without rebuilding the home screen. Players must expose Android media sessions; this can include podcasts and video as well as music.
-
-Stop sends [Android's media-session stop command](https://developer.android.com/reference/android/media/session/MediaController.TransportControls#stop()) to the selected player, including when paused. The home controls disappear once that player reports stopped playback or ends its session. Whether it also removes its notification or closes its service is up to the player; Quiet Home cannot force-close another app. Stop is dimmed if the player does not support it.
-
-Notification access is optional and can be revoked in Android Settings. Without it, the bottom section shows only Små Mål; music setup remains available in Everything else. Quiet Home observes session changes only while the home screen is in the foreground.
-
-## Små Mål
-
-The bottom section shows just the goals and **+ Add**, without a header, counter, or placeholder text. It fits its contents, showing up to two standard-height goal rows before scrolling; an empty list takes only one button-height row. It holds small goals for today, such as “Go for a run”, “Go for a swim”, or “Finish task A”. Tap the discreet **+ Add** button to reveal an inline field, then save with **Add** or the keyboard’s Done key. Saving or cancelling hides the field again. Check a goal off when done, uncheck it to reopen it, or long-press a goal to rename or delete it in the same inline field. Save, Cancel, and Delete stay in the section; no dialog opens. Cancelling an edit restores any new-goal draft you were writing. Drafts and in-progress edits survive swiping, returning home, and activity recreation. The count shows completed goals out of today's total. Completed goals remain visible and checked off until the local calendar day changes.
-
-Goals and completion are saved locally across restarts. Each local calendar day has its own list; unfinished goals do not automatically carry forward. Earlier days remain stored locally but are not shown in today's section. The date refreshes while home is visible and on return. There is no account, sync, notification, or extra permission.
-
-The app list remains separate and stationary while the bottom section switches between music and goals. Polski (learn-polish) occupies the home slot after Rejsekort; Obsidian remains available in Everything else when installed.
 
 ## Opening friction
 
@@ -140,12 +123,11 @@ sh scripts/test-rules.sh
 ./gradlew assembleDebug assembleDebugAndroidTest lintDebug
 adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
 adb -s emulator-5554 install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb -s emulator-5554 shell cmd notification allow_listener dk.natmad.home/dk.natmad.home.MediaAccessService
 adb -s emulator-5554 shell pm grant dk.natmad.home android.permission.WRITE_SECURE_SETTINGS
 adb -s emulator-5554 shell am instrument -w dk.natmad.home.test/dk.natmad.home.LauncherSmokeTest
 ```
 
-The rule checks cover search normalization, exact package classification, duplicate category membership, and timestamp age, the 12-hour boundary, and invalid timestamps. Display instrumentation checks the actual secure settings, the compact accessible icon, manual reset, timestamp persistence, upgrade migration, preserving colors in another app, and restoring monochrome on return home after the saved timestamp expires. These checks leave the emulator in monochrome. The instrumentation test verifies home ordering, the full alphabetical drawer, search, and a real YouTube launch attempt when installed. It also runs the actual 30-second countdown and 3-second hold, checking early activation, release/cancellation, focus loss, duplicate activation, detaching the view, and stable button placement with narrow layouts and large text. Small-goal instrumentation checks empty-input rejection, adding, completion and reopening, persistence after rebuilding home, editing, deletion, and separation of calendar days. Scroll checks verify finger-following geometry before release, animated snap-back after cancellation or a short drag, advancing with a fling, accessible scrolling, draft preservation, and that stopping playback leaves only goals. Real test media sessions exercise play/pause, previous/next, Stop during playing and paused playback, metadata updates, unsupported actions, session priority, stopped/released sessions, and returning home. They do not play audio. The emulator needs at least one configured home app installed, notification access enabled as above, and touch-exploration off for physical-hold tests. Revoke the test grant afterwards with `adb -s emulator-5554 shell cmd notification disallow_listener dk.natmad.home/dk.natmad.home.MediaAccessService`.
+The rule checks cover search normalization, exact package classification, duplicate category membership, and timestamp age, the 12-hour boundary, and invalid timestamps. Display instrumentation checks the actual secure settings, the compact accessible icon, manual reset, timestamp persistence, upgrade migration, preserving colors in another app, and restoring monochrome on return home after the saved timestamp expires. These checks leave the emulator in monochrome. The instrumentation test verifies home ordering, the full alphabetical drawer, search, and a real YouTube launch attempt when installed. It also runs the actual 30-second countdown and 3-second hold, checking early activation, release/cancellation, focus loss, duplicate activation, detaching the view, and stable button placement with narrow layouts and large text. The emulator needs at least one configured home app installed and touch-exploration off for physical-hold tests.
 
 Alarm instrumentation checks the shared date/alarm row against the system's next alarm, then uses controlled alarm data and broadcasts to check empty/scheduled/cancelled states, opening alarms, missing or permission-protected Show alarms actions, a missing alarm app, 12/24-hour and time-zone changes, and receiver cleanup on stop and detach. A launchable alarm app must be installed for the fallback checks. It restores the time format after testing.
 

@@ -40,12 +40,8 @@ public class MainActivity extends Activity {
     private String screen = "home";
     private String searchQuery = "";
     private LinearLayout searchResults;
-    private MediaControls mediaControls;
     private AlarmControl alarmControl;
     private boolean resumed;
-    private int homeSection;
-    private HomeSections homeSections;
-    private Bundle homeEditorState;
 
     private static class App {
         final String id;
@@ -58,10 +54,6 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        if (state != null) {
-            homeSection = state.getInt("home_section", 0);
-            homeEditorState = state.getBundle("home_editor");
-        }
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::showHome);
@@ -89,14 +81,11 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle state) {
         state.putBoolean("drawer", screen.equals("everyday"));
         state.putString("query", searchQuery);
-        state.putInt("home_section", homeSection);
-        state.putBundle("home_editor", homeSections == null ? homeEditorState : homeSections.saveEditorState());
         super.onSaveInstanceState(state);
     }
 
     @Override protected void onPause() {
         resumed = false;
-        if (mediaControls != null) mediaControls.stop();
         if (alarmControl != null) alarmControl.stop();
         // A backgrounded attempt must never finish or retain credit toward opening an app.
         if (screen.equals("gate")) showHome();
@@ -155,10 +144,6 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout page(String name) {
-        if (homeSections != null) homeEditorState = homeSections.saveEditorState();
-        homeSections = null;
-        if (mediaControls != null) mediaControls.stop();
-        mediaControls = null;
         if (alarmControl != null) alarmControl.stop();
         alarmControl = null;
         screen = name;
@@ -233,11 +218,6 @@ public class MainActivity extends Activity {
             favorites.addView(copy("Your home, with a little less.", 23, WHITE));
             favorites.addView(copy("Open the app-grid icon below for your other apps.", 16, MUTED));
         }
-        mediaControls = new MediaControls(this);
-        homeSections = new HomeSections(this, homeSection, homeEditorState, mediaControls,
-            section -> homeSection = section);
-        root.addView(homeSections, new LinearLayout.LayoutParams(-1, -2));
-        if (resumed) mediaControls.start();
         ImageButton drawer = new ImageButton(this);
         drawer.setImageResource(R.drawable.ic_apps);
         drawer.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -255,8 +235,6 @@ public class MainActivity extends Activity {
         page("everyday");
         root.addView(action("Back", 16, MUTED, this::showHome));
         root.addView(copy("Everything else", 30, WHITE));
-        root.addView(action("Music controls setup", 14, MUTED,
-            () -> new MediaControls(this).requestAccess()));
 
         LinearLayout searchRow = new LinearLayout(this);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
